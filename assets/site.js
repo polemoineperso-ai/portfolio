@@ -38,6 +38,32 @@
     if (!calme && p.hasAttribute('data-autoplay')) charger(true);
   });
 
+  // Vidéo de fond de l'ouverture (9 Mo) : ne se charge ni si les animations sont limitées, ni en économie de données, ni sur téléphone.
+  var fond = document.querySelector('.open__fond');
+  if (fond) {
+    var cnx = navigator.connection, eco = cnx && (cnx.saveData || /(^|-)[23]g$/.test(cnx.effectiveType || ''));
+    var telephone = window.matchMedia && window.matchMedia('(max-width:700px)').matches;
+    if (calme || eco || telephone) {
+      fond.remove();
+    } else {
+      fond.defaultPlaybackRate = fond.playbackRate = 0.6;
+      var lire = function () { var r = fond.play(); if (r && r.catch) r.catch(function () {}); };
+      // La boucle a une coupure sèche : fondu depuis/vers le fond noir à chaque tour (0 au raccord, 1 au milieu).
+      var FONDU = 0.6, raf = 0;
+      var fondre = function () {
+        var t = fond.currentTime, d = fond.duration || 0;
+        fond.style.opacity = d ? Math.max(0, Math.min(1, t / FONDU, (d - t) / FONDU)) : 0;
+        raf = requestAnimationFrame(fondre);
+      };
+      fond.addEventListener('playing', function () { cancelAnimationFrame(raf); fondre(); });
+      fond.addEventListener('pause', function () { cancelAnimationFrame(raf); });
+      lire();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { if (e[0].isIntersecting) lire(); else fond.pause(); }).observe(fond);
+      }
+    }
+  }
+
   // Onglets « la part de l'IA, la part de l'humain »
   var data = document.getElementById('focus-data');
   if (data) {

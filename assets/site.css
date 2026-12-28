@@ -47,6 +47,13 @@ img{display:block;max-width:100%;height:auto}
 .open .btn--ghost:hover{color:var(--night)}
 @media (max-width:900px){.open .wrap{grid-template-columns:1fr}}
 
+/* Ouverture : vidéo de fond. Invisible tant qu'elle ne joue pas ; elle s'efface avant le lecteur pour ne pas rivaliser avec lui ; le voile garde le texte lisible */
+.open{position:relative;isolation:isolate}
+.open__fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 30%,transparent 58%);mask-image:linear-gradient(90deg,#000 0%,#000 30%,transparent 58%)}
+.open::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(13,13,13,.8)}
+@media (max-width:900px){.open__fond{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 35%,transparent 60%);mask-image:linear-gradient(180deg,#000 0%,#000 35%,transparent 60%)}}
+@media (prefers-reduced-motion:reduce){.open__fond{display:none}}
+
 /* Lecteur vidéo léger : la vidéo YouTube ne se charge qu'au clic */
 .player{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid #2a2a2a;overflow:hidden;cursor:pointer;color:inherit;font:inherit;text-align:left;padding:0}
 .player img{width:100%;height:100%;object-fit:cover;opacity:.9;transition:opacity .2s}
