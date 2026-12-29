@@ -75,8 +75,12 @@
     pied.appendChild(lien);
 
     document.addEventListener('click',function(e){
-      var a=e.target.closest&&e.target.closest('a[href]');
-      if(!a||!charge) return;
+      if(!charge||!e.target.closest) return;
+      var copie=e.target.closest('button'), t=copie?copie.textContent:'';
+      if(/@/.test(t)) return gtag('event','contact_email');
+      if(/\+33/.test(t)) return gtag('event','contact_telephone');
+      var a=e.target.closest('a[href]');
+      if(!a) return;
       var h=a.getAttribute('href'), n=null;
       if(h.indexOf('mailto:')===0) n='contact_email';
       else if(h.indexOf('tel:')===0) n='contact_telephone';
